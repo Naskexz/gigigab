@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Geovanna & Gabriel ❤️</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(180deg, #b8e4f9 0%, #e4f3fc 50%, #f5efff 100%);
+    font-family: 'Segoe UI', 'Comic Sans MS', 'Trebuchet MS', sans-serif;
+    overflow: hidden;
+    padding: 12px;
+  }
+
+  .card {
+    position: relative;
+    width: 100%;
+    max-width: 780px;
+    background: #ffffff;
+    border-radius: 28px;
+    box-shadow: 0 18px 45px rgba(105, 130, 180, 0.25);
+    overflow: hidden;
+    border: 4px solid #ffffff;
+  }
+
+  .hud {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    right: 14px;
+    z-index: 20;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    pointer-events: none;
+    gap: 10px;
+  }
+
+  .counter-pill {
+    pointer-events: auto;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(6px);
+    padding: 8px 18px;
+    border-radius: 999px;
+    box-shadow: 0 6px 18px rgba(235, 92, 135, 0.22);
+    border: 2px solid #ffd1e0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 800;
+    color: #d6336c;
+    font-size: 1.05rem;
+    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .counter-pill.pop {
+    transform: scale(1.14);
+  }
+
+  .kiss-btn {
+    pointer-events: auto;
+    background: linear-gradient(135deg, #ff6b9d 0%, #ff477e 100%);
+    color: #fff;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 0.98rem;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(255, 71, 126, 0.35);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .kiss-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(255, 71, 126, 0.45);
+  }
+
+  .kiss-btn:active {
+    transform: scale(0.95);
+  }
+
+  .scene-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    min-height: 360px;
+    cursor: pointer;
+  }
+
+  svg#scene {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .hint {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(255, 255, 255, 0.88);
+    color: #6c5ce7;
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  /* Geovanna Slide & Kiss Animation */
+  #geovanna-group {
+    transition: transform 0.38s cubic-bezier(0.34, 1.45, 0.64, 1);
+    transform-origin: 280px 395px;
+  }
+
+  #geovanna-group.kissing {
+    transform: translateX(86px) rotate(9deg);
+  }
+
+  #geovanna-head {
+    transition: transform 0.35s cubic-bezier(0.34, 1.45, 0.64, 1);
+    transform-origin: 280px 315px;
+  }
+
+  #geovanna-group.kissing #geovanna-head {
+    transform: rotate(7deg);
+  }
+
+  #gabriel-group {
+    transition: transform 0.35s ease;
+    transform-origin: 455px 395px;
+  }
+
+  #gabriel-group.blushing {
+    transform: rotate(-2deg) scale(1.02);
+  }
+
+  .name-badge {
+    font-weight: 800;
+    font-size: 16px;
+    letter-spacing: 0.4px;
+  }
+
+  @keyframes floatHeart {
+    0% {
+      opacity: 0;
+      transform: translate(0, 0) scale(0.5);
+    }
+    20% {
+      opacity: 1;
+      transform: translate(var(--dx1), -25px) scale(1.1);
+    }
+    100% {
+      opacity: 0;
+      transform: translate(var(--dx2), -125px) scale(0.85);
+    }
+  }
+
+  .floating-heart {
+    position: absolute;
+    pointer-events: none;
+    font-size: 24px;
+    animation: floatHeart 1.35s ease-out forwards;
+    z-index: 15;
+  }
+
+  @keyframes idleBob {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-3px); }
+  }
+
+  .pet-bob {
+    animation: idleBob 2.6s ease-in-out infinite;
+  }
+
+  .pet-bob-delay {
+    animation: idleBob 3.1s ease-in-out 0.8s infinite;
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="hud">
+    <div class="counter-pill" id="counter-pill">
+      <span>💋 Beijinhos:</span>
+      <span id="kiss-count">0</span>
+    </div>
+    <button class="kiss-btn" id="kiss-btn" type="button">
+      <span>Dar beijinho</span> <span>💕</span>
+    </button>
+  </div>
+
+  <div class="scene-wrap" id="scene-wrap" title="Clique na Geovanna para dar um beijinho!">
+    <svg id="scene" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#9be0fc"/>
+          <stop offset="55%" stop-color="#d8f2fe"/>
+          <stop offset="100%" stop-color="#f3ecff"/>
+        </linearGradient>
+        <linearGradient id="mountainLeft" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#ffffff"/>
+          <stop offset="65%" stop-color="#cce9fa"/>
+          <stop offset="100%" stop-color="#b4d8f5"/>
+        </linearGradient>
+        <linearGradient id="mountainRight" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#f7fbff"/>
+          <stop offset="60%" stop-color="#d7cef7"/>
+          <stop offset="100%" stop-color="#bfb3ec"/>
+        </linearGradient>
+        <linearGradient id="snowGround" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#ffffff"/>
+          <stop offset="60%" stop-color="#f2efff"/>
+          <stop offset="100%" stop-color="#e3dcfa"/>
+        </linearGradient>
+        <radialGradient id="blushGrad" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#ff6b9d" stop-opacity="0.75"/>
+          <stop offset="100%" stop-color="#ff6b9d" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="strongBlush" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#ff3b7f" stop-opacity="0.95"/>
+          <stop offset="100%" stop-color="#ff3b7f" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+
+      <!-- SKY -->
+      <rect width="800" height="500" fill="url(#skyGrad)"/>
+
+      <!-- DISTANT SNOWY MOUNTAINS -->
+      <path d="M-20,310 L170,135 L360,295 L530,120 L820,310 Z" fill="url(#mountainLeft)"/>
+      <path d="M170,135 L235,205 L195,220 L170,195 L130,225 Z" fill="#ffffff" opacity="0.9"/>
+      <path d="M530,120 L615,205 L560,225 L530,195 L480,220 Z" fill="#ffffff" opacity="0.9"/>
+      <path d="M220,315 L410,165 L640,315 Z" fill="url(#mountainRight)" opacity="0.85"/>
+
+      <!-- BACKGROUND PINE & PASTEL TREES -->
+      <g opacity="0.85">
+        <!-- Left Pine -->
+        <polygon points="55,150 22,235 88,235" fill="#1d6f7a"/>
+        <polygon points="55,190 15,275 95,275" fill="#185d66"/>
+        <polygon points="55,230 10,315 100,315" fill="#134c54"/>
+        <!-- Pastel Lavender Trees -->
+        <polygon points="122,195 100,265 144,265" fill="#cbb7f0"/>
+        <polygon points="122,225 94,300 150,300" fill="#bca3ea"/>
+        <polygon points="675,180 650,255 700,255" fill="#cbb7f0"/>
+        <polygon points="675,215 645,295 705,295" fill="#bca3ea"/>
+        <!-- Right Pine -->
+        <polygon points="750,145 715,235 785,235" fill="#1d6f7a"/>
+        <polygon points="750,185 708,280 792,280" fill="#185d66"/>
+        <polygon points="750,225 702,320 798,320" fill="#134c54"/>
+      </g>
+
+      <!-- SNOWY HILLS -->
+      <path d="M0,305 Q220,275 430,305 T800,295 L800,500 L0,500 Z" fill="url(#snowGround)"/>
+      <path d="M0,355 Q340,330 800,365 L800,500 L0,500 Z" fill="#ffffff" opacity="0.75"/>
+
+      <!-- COZY HOUSES WITH CHIMNEYS (Left Village) -->
+      <g transform="translate(82, 245)">
+        <!-- Back Purple-Roof House -->
+        <rect x="0" y="25" width="54" height="44" rx="4" fill="#d99b38" stroke="#5c3d2e" stroke-width="2"/>
+        <polygon points="-6,27 27,2 60,27" fill="#7c4dff" stroke="#5c3d2e" stroke-width="2"/>
+        <path d="M-4,25 Q27,6 58,25" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+        <!-- Front Red-Roof House -->
+        <rect x="38" y="34" width="76" height="52" rx="4" fill="#f5b841" stroke="#5c3d2e" stroke-width="2"/>
+        <rect x="64" y="6" width="14" height="22" fill="#c97a4b" stroke="#5c3d2e" stroke-width="2"/>
+        <!-- Chimney Smoke -->
+        <circle cx="71" cy="-2" r="5" fill="#ffffff" opacity="0.85"/>
+        <circle cx="78" cy="-10" r="7" fill="#ffffff" opacity="0.7"/>
+        <circle cx="88" cy="-18" r="9" fill="#ffffff" opacity="0.5"/>
+        <polygon points="30,36 76,8 122,36" fill="#e63946" stroke="#5c3d2e" stroke-width="2"/>
+        <path d="M32,34 Q76,10 120,34" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+        <!-- Door & Windows -->
+        <rect x="86" y="56" width="16" height="30" rx="2" fill="#7f4f24" stroke="#5c3d2e" stroke-width="1.8"/>
+        <rect x="50" y="52" width="16" height="16" rx="2" fill="#fff3b0" stroke="#5c3d2e" stroke-width="1.8"/>
+      </g>
+
+      <!-- COZY HOUSES (Right Village) -->
+      <g transform="translate(530, 250)">
+        <rect x="38" y="24" width="56" height="42" rx="4" fill="#e09f3e" stroke="#5c3d2e" stroke-width="2"/>
+        <polygon points="32,26 66,4 100,26" fill="#e63946" stroke="#5c3d2e" stroke-width="2"/>
+        <path d="M34,24 Q66,6 98,24" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+
+        <rect x="0" y="30" width="58" height="44" rx="4" fill="#f2cc59" stroke="#5c3d2e" stroke-width="2"/>
+        <polygon points="-6,32 29,8 64,32" fill="#2a9d8f" stroke="#5c3d2e" stroke-width="2"/>
+        <path d="M-4,30 Q29,10 62,30" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+        <rect x="22" y="50" width="13" height="24" rx="2" fill="#7f4f24" stroke="#5c3d2e" stroke-width="1.5"/>
+      </g>
+
+      <!-- DECORATED CHRISTMAS TREE LEFT -->
+      <g transform="translate(185, 225)">
+        <rect x="29" y="102" width="14" height="18" rx="2" fill="#7f4f24" stroke="#3d2616" stroke-width="2"/>
+        <polygon points="36,12 6,58 66,58" fill="#2b9348" stroke="#1b4332" stroke-width="2" stroke-linejoin="round"/>
+        <polygon points="36,36 2,84 70,84" fill="#2b9348" stroke="#1b4332" stroke-width="2" stroke-linejoin="round"/>
+        <polygon points="36,60 -4,108 76,108" fill="#2b9348" stroke="#1b4332" stroke-width="2" stroke-linejoin="round"/>
+        <!-- Garland & Ornaments -->
+        <path d="M16,50 Q36,62 56,50" fill="none" stroke="#ffd166" stroke-width="3" stroke-linecap="round"/>
+        <path d="M10,76 Q36,90 62,76" fill="none" stroke="#ff758f" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="26" cy="44" r="3.5" fill="#ff4d6d"/>
+        <circle cx="46" cy="68" r="3.5" fill="#4cc9f0"/>
+        <circle cx="22" cy="94" r="3.5" fill="#ffd166"/>
+        <circle cx="50" cy="96" r="3.5" fill="#ff4d6d"/>
+        <!-- Star -->
+        <polygon points="36,0 39,8 48,8 41,13 43,21 36,16 29,21 31,13 24,8 33,8" fill="#ffd166" stroke="#e09f3e" stroke-width="1.2"/>
+      </g>
+
+      <!-- DECORATED CHRISTMAS TREE RIGHT -->
+      <g transform="translate(650, 220)">
+        <rect x="33" y="112" width="16" height="20" rx="2" fill="#7f4f24" stroke="#3d2616" stroke-width="2"/>
+        <polygon points="41,14 8,64 74,64" fill="#2b9348" stroke="#1b4332" stroke-width="2" stroke-linejoin="round"/>
+        <polygon points="41,40 3,92 79,92" fill="#2b9348" stroke="#1b4332" stroke-width="2" stroke-linejoin="round"/>
+        <polygon points="41,66 -3,118 85,118" fill="#2b9348" stroke="#1b4332" stroke-width="2" stroke-linejoin="round"/>
+        <!-- Garland & Ornaments -->
+        <path d="M18,54 Q41,68 64,54" fill="none" stroke="#ff758f" stroke-width="3.2" stroke-linecap="round"/>
+        <path d="M12,84 Q41,98 70,84" fill="none" stroke="#4cc9f0" stroke-width="3.2" stroke-linecap="round"/>
+        <circle cx="32" cy="48" r="4" fill="#ffd166"/>
+        <circle cx="52" cy="74" r="4" fill="#ff4d6d"/>
+        <circle cx="24" cy="102" r="4" fill="#c77dff"/>
+        <circle cx="58" cy="104" r="4" fill="#ffd166"/>
+        <!-- Star -->
+        <polygon points="41,0 44,9 54,9 46,14 49,23 41,18 33,23 36,14 28,9 38,9" fill="#ffd166" stroke="#e09f3e" stroke-width="1.2"/>
+      </g>
+
+      <!-- COLORFUL GIFT BOXES UNDER TREES -->
+      <!-- Left Gifts -->
+      <g transform="translate(155, 326)">
+        <rect x="0" y="8" width="26" height="22" rx="3" fill="#ff5d8f" stroke="#4a2c2a" stroke-width="1.8"/>
+        <rect x="10" y="8" width="6" height="22" fill="#ffe066"/>
+        <rect x="0" y="16" width="26" height="5" fill="#ffe066"/>
+        <path d="M13,8 C7,1 3,6 13,8 C23,6 19,1 13,8" fill="none" stroke="#ffe066" stroke-width="2.5"/>
+
+        <rect x="30" y="12" width="22" height="18" rx="3" fill="#4cc9f0" stroke="#4a2c2a" stroke-width="1.8"/>
+        <rect x="38" y="12" width="5" height="18" fill="#ff4d6d"/>
+        <path d="M40.5,12 C36,6 33,10 40.5,12 C48,10 45,6 40.5,12" fill="none" stroke="#ff4d6d" stroke-width="2.2"/>
+      </g>
+
+      <!-- Right Gifts -->
+      <g transform="translate(625, 332)">
+        <rect x="0" y="8" width="28" height="23" rx="3" fill="#b5179e" stroke="#4a2c2a" stroke-width="1.8"/>
+        <rect x="11" y="8" width="6" height="23" fill="#ffd166"/>
+        <rect x="0" y="17" width="28" height="5" fill="#ffd166"/>
+        <path d="M14,8 C8,1 4,6 14,8 C24,6 20,1 14,8" fill="none" stroke="#ffd166" stroke-width="2.5"/>
+
+        <rect x="34" y="13" width="24" height="18" rx="3" fill="#06d6a0" stroke="#4a2c2a" stroke-width="1.8"/>
+        <rect x="43" y="13" width="5" height="18" fill="#ffffff"/>
+        <path d="M45.5,13 C41,7 38,11 45.5,13 C53,11 50,7 45.5,13" fill="none" stroke="#ffffff" stroke-width="2.2"/>
+      </g>
+
+      <!-- CUTE HELLO KITTY INSPIRED WHITE KITTIES WITH RED BOWS -->
+      <!-- Kitty Left -->
+      <g class="pet-bob" transform="translate(75, 375)">
+        <!-- Body -->
+        <rect x="14" y="34" width="28" height="22" rx="10" fill="#4ea8de" stroke="#3b2f2f" stroke-width="2"/>
+        <rect x="17" y="34" width="22" height="10" rx="5" fill="#ffd166"/>
+        <!-- Head -->
+        <ellipse cx="28" cy="22" rx="22" ry="17" fill="#ffffff" stroke="#3b2f2f" stroke-width="2"/>
+        <!-- Ears -->
+        <polygon points="10,12 12,1 21,8" fill="#ffffff" stroke="#3b2f2f" stroke-width="2" stroke-linejoin="round"/>
+        <polygon points="46,12 44,1 35,8" fill="#ffffff" stroke="#3b2f2f" stroke-width="2" stroke-linejoin="round"/>
+        <!-- Red Bow -->
+        <ellipse cx="38" cy="9" rx="5" ry="4" fill="#ff2a55" stroke="#3b2f2f" stroke-width="1.5"/>
+        <ellipse cx="46" cy="11" rx="5" ry="4" fill="#ff2a55" stroke="#3b2f2f" stroke-width="1.5"/>
+        <circle cx="42" cy="10" r="2.8" fill="#ff2a55" stroke="#3b2f2f" stroke-width="1.5"/>
+        <!-- Eyes & Yellow Nose -->
+        <ellipse cx="20" cy="22" rx="2" ry="2.8" fill="#2b2d42"/>
+        <ellipse cx="36" cy="22" rx="2" ry="2.8" fill="#2b2d42"/>
+        <ellipse cx="28" cy="25.5" rx="2.6" ry="1.8" fill="#ffd166" stroke="#3b2f2f" stroke-width="1"/>
+        <!-- Whiskers -->
+        <line x1="4" y1="20" x2="11" y2="21" stroke="#3b2f2f" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="4" y1="25" x2="11" y2="25" stroke="#3b2f2f" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="45" y1="21" x2="52" y2="20" stroke="#3b2f2f" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="45" y1="25" x2="52" y2="25" stroke="#3b2f2f" stroke-width="1.5" stroke-linecap="round"/>
+      </g>
+
+      <!-- Kitty Right -->
+      <g class="pet-bob-delay" transform="translate(675, 378)">
+        <rect x="14" y="34" width="28" height="22" rx="10" fill="#ff758f" stroke="#3b2f2f" stroke-width="2"/>
+        <ellipse cx="28" cy="22" rx="22" ry="17" fill="#ffffff" stroke="#3b2f2f" stroke-width="2"/>
+        <polygon points="10,12 12,1 21,8" fill="#ffffff" stroke="#3b2f2f" stroke-width="2" stroke-linejoin="round"/>
+        <polygon points="46,12 44,1 35,8" fill="#ffffff" stroke="#3b2f2f" stroke-width="2" stroke-linejoin="round"/>
+        <!-- Red Bow -->
+        <ellipse cx="38" cy="9" rx="5" ry="4" fill="#ff2a55" stroke="#3b2f2f" stroke-width="1.5"/>
+        <ellipse cx="46" cy="11" rx="5" ry="4" fill="#ff2a55" stroke="#3b2f2f" stroke-width="1.5"/>
+        <circle cx="42" cy="10" r="2.8" fill="#ff2a55" stroke="#3b2f2f" stroke-width="1.5"/>
+        <ellipse cx="20" cy="22" rx="2" ry="2.8" fill="#2b2d42"/>
+        <ellipse cx="36" cy="22" rx="2" ry="2.8" fill="#2b2d42"/>
+        <ellipse cx="28" cy="25.5" rx="2.6" ry="1.8" fill="#ffd166" stroke="#3b2f2f" stroke-width="1"/>
+        <line x1="4" y1="20" x2="11" y2="21" stroke="#3b2f2f" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="4" y1="25" x2="11" y2="25" stroke="#3b2f2f" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="45" y1="21" x2="52" y2="20" stroke="#3b2f2f" stroke-width="1.5" stroke-linecap="round"/>
+        <line x1="45" y1="25" x2="52" y2="25" stroke="#3b2f2f" stroke-width="1.5" stroke-linecap="round"/>
+      </g>
+
+      <!-- SYLVANIAN FAMILIES INSPIRED PASTEL BUNNY & BEAR -->
+      <!-- Pastel Cream Bunny (Left-Center) -->
+      <g class="pet-bob-delay" transform="translate(152, 392)">
+        <!-- Long Bunny Ears -->
+        <ellipse cx="17" cy="6" rx="4.5" ry="13" fill="#fff8f0" stroke="#5c4742" stroke-width="1.8"/>
+        <ellipse cx="17" cy="6" rx="2" ry="9" fill="#ffc2d1"/>
+        <ellipse cx="31" cy="6" rx="4.5" ry="13" fill="#fff8f0" stroke="#5c4742" stroke-width="1.8"/>
+        <ellipse cx="31" cy="6" rx="2" ry="9" fill="#ffc2d1"/>
+        <!-- Dress -->
+        <path d="M12,33 L36,33 L40,52 L8,52 Z" fill="#ffb3c6" stroke="#5c4742" stroke-width="1.8" stroke-linejoin="round"/>
+        <!-- Head -->
+        <ellipse cx="24" cy="24" rx="16" ry="13" fill="#fff8f0" stroke="#5c4742" stroke-width="1.8"/>
+        <circle cx="18" cy="23" r="2" fill="#3d2c2e"/>
+        <circle cx="30" cy="23" r="2" fill="#3d2c2e"/>
+        <ellipse cx="24" cy="26.5" rx="2.2" ry="1.5" fill="#ff8fab"/>
+        <circle cx="14" cy="27" r="3" fill="url(#blushGrad)"/>
+        <circle cx="34" cy="27" r="3" fill="url(#blushGrad)"/>
+      </g>
+
+      <!-- Pastel Caramel Bear (Right-Center) -->
+      <g class="pet-bob" transform="translate(600, 394)">
+        <!-- Round Bear Ears -->
+        <circle cx="13" cy="13" r="5.5" fill="#e6ccb2" stroke="#5c4742" stroke-width="1.8"/>
+        <circle cx="35" cy="13" r="5.5" fill="#e6ccb2" stroke="#5c4742" stroke-width="1.8"/>
+        <!-- Overall Outfit -->
+        <rect x="12" y="32" width="24" height="20" rx="6" fill="#a2d2ff" stroke="#5c4742" stroke-width="1.8"/>
+        <!-- Head -->
+        <ellipse cx="24" cy="23" rx="16" ry="13" fill="#e6ccb2" stroke="#5c4742" stroke-width="1.8"/>
+        <ellipse cx="24" cy="26" rx="6" ry="4.5" fill="#fff8f0"/>
+        <circle cx="18" cy="22" r="2" fill="#3d2c2e"/>
+        <circle cx="30" cy="22" r="2" fill="#3d2c2e"/>
+        <circle cx="24" cy="25" r="1.8" fill="#5c4742"/>
+        <circle cx="14" cy="26" r="3" fill="url(#blushGrad)"/>
+        <circle cx="34" cy="26" r="3" fill="url(#blushGrad)"/>
+      </g>
+
+      <!-- GROUND SHADOW UNDER COUPLE -->
+      <ellipse cx="375" cy="458" rx="145" ry="16" fill="#cbbef2" opacity="0.55"/>
+
+      <!-- ==================== GABRIEL (RIGHT) ==================== -->
+      <g id="gabriel-group">
+        <!-- Floating Name Tag: Gabriel -->
+        <g transform="translate(465, 178)">
+          <rect x="-46" y="-17" width="92" height="26" rx="13" fill="#ffffff" stroke="#74c0fc" stroke-width="2.2"/>
+          <text x="0" y="1" text-anchor="middle" fill="#1c7ed6" class="name-badge">Gabriel</text>
+        </g>
+
+        <!-- Shoes -->
+        <ellipse cx="445" cy="453" rx="15" ry="7" fill="#343a40" stroke="#212529" stroke-width="2"/>
+        <ellipse cx="485" cy="453" rx="15" ry="7" fill="#343a40" stroke="#212529" stroke-width="2"/>
+
+        <!-- Pants -->
+        <rect x="435" y="416" width="20" height="36" rx="6" fill="#2b2d42" stroke="#1a1b26" stroke-width="2"/>
+        <rect x="475" y="416" width="20" height="36" rx="6" fill="#2b2d42" stroke="#1a1b26" stroke-width="2"/>
+
+        <!-- Cute Jacket / Windbreaker -->
+        <path d="M425,355 Q465,348 505,355 L513,420 Q465,426 417,420 Z" fill="#3b5bdb" stroke="#1c2541" stroke-width="2.4" stroke-linejoin="round"/>
+        <!-- White & Light Blue Jacket Stripes -->
+        <path d="M422,385 L508,385 L510,398 L420,398 Z" fill="#ffffff"/>
+        <line x1="465" y1="354" x2="465" y2="422" stroke="#1c2541" stroke-width="2"/>
+        <!-- Collar -->
+        <path d="M446,352 L465,366 L484,352" fill="#74c0fc" stroke="#1c2541" stroke-width="2"/>
+
+        <!-- Arms -->
+        <path d="M425,360 Q406,386 418,408" fill="none" stroke="#3b5bdb" stroke-width="14" stroke-linecap="round"/>
+        <path d="M425,360 Q406,386 418,408" fill="none" stroke="#1c2541" stroke-width="2.2" stroke-linecap="round"/>
+        <circle cx="418" cy="409" r="7" fill="#f1c29b" stroke="#3d2616" stroke-width="2"/>
+
+        <path d="M505,360 Q524,386 512,408" fill="none" stroke="#3b5bdb" stroke-width="14" stroke-linecap="round"/>
+        <path d="M505,360 Q524,386 512,408" fill="none" stroke="#1c2541" stroke-width="2.2" stroke-linecap="round"/>
+        <circle cx="512" cy="409" r="7" fill="#f1c29b" stroke="#3d2616" stroke-width="2"/>
+
+        <!-- Head -->
+        <ellipse cx="465" cy="296" rx="54" ry="50" fill="#f1c29b" stroke="#3d2616" stroke-width="2.5"/>
+
+        <!-- Ears -->
+        <circle cx="410" cy="300" r="9" fill="#f1c29b" stroke="#3d2616" stroke-width="2.2"/>
+        <circle cx="520" cy="300" r="9" fill="#f1c29b" stroke="#3d2616" stroke-width="2.2"/>
+
+        <!-- Short Curly Black Hair -->
+        <g fill="#1b1b1e" stroke="#111113" stroke-width="2">
+          <circle cx="422" cy="266" r="15"/>
+          <circle cx="438" cy="248" r="17"/>
+          <circle cx="462" cy="242" r="18"/>
+          <circle cx="488" cy="246" r="17"/>
+          <circle cx="508" cy="264" r="15"/>
+          <circle cx="450" cy="256" r="14"/>
+          <circle cx="478" cy="256" r="14"/>
+          <circle cx="415" cy="282" r="10"/>
+          <circle cx="515" cy="282" r="10"/>
+        </g>
+
+        <!-- Eyebrows -->
+        <path d="M434,282 Q443,277 452,282" fill="none" stroke="#1b1b1e" stroke-width="3" stroke-linecap="round"/>
+        <path d="M478,282 Q487,277 496,282" fill="none" stroke="#1b1b1e" stroke-width="3" stroke-linecap="round"/>
+
+        <!-- Normal Eyes -->
+        <g id="gabriel-eyes-normal">
+          <ellipse cx="443" cy="296" rx="5.5" ry="6.5" fill="#1b1b1e"/>
+          <circle cx="441" cy="293.5" r="2" fill="#ffffff"/>
+          <ellipse cx="487" cy="296" rx="5.5" ry="6.5" fill="#1b1b1e"/>
+          <circle cx="485" cy="293.5" r="2" fill="#ffffff"/>
+        </g>
+
+        <!-- Happy Squint Eyes (when kissed) -->
+        <g id="gabriel-eyes-happy" style="display:none;">
+          <path d="M436,298 Q443,289 450,298" fill="none" stroke="#1b1b1e" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M480,298 Q487,289 494,298" fill="none" stroke="#1b1b1e" stroke-width="3.2" stroke-linecap="round"/>
+        </g>
+
+        <!-- Cheeks Blush -->
+        <circle id="gabriel-cheek-left" cx="428" cy="310" r="12" fill="url(#blushGrad)"/>
+        <circle id="gabriel-cheek-right" cx="502" cy="310" r="12" fill="url(#blushGrad)"/>
+
+        <!-- Kiss Mark on Cheek (appears when kissed) -->
+        <g id="cheek-kiss-mark" style="opacity:0; transition: opacity 0.25s ease;" transform="translate(422, 307) rotate(-15)">
+          <path d="M-7,0 Q-3,-5 0,-1 Q3,-5 7,0 Q0,4 -7,0 Z" fill="#ff3b7f"/>
+          <path d="M-6,2 Q0,7 6,2 Q0,4 -6,2 Z" fill="#ff3b7f"/>
+        </g>
+
+        <!-- Thin Mustache & Goatee -->
+        <path d="M451,319 Q465,313 479,319" fill="none" stroke="#1b1b1e" stroke-width="2.4" stroke-linecap="round"/>
+        <!-- Smile -->
+        <path d="M456,323 Q465,331 474,323" fill="none" stroke="#3d2616" stroke-width="2.3" stroke-linecap="round"/>
+        <!-- Subtle Goatee -->
+        <path d="M460,334 Q465,337 470,334" fill="none" stroke="#1b1b1e" stroke-width="2.6" stroke-linecap="round"/>
+      </g>
+
+      <!-- ==================== GEOVANNA (LEFT) ==================== -->
+      <g id="geovanna-group">
+        <!-- Floating Name Tag: Geovanna -->
+        <g transform="translate(275, 178)">
+          <rect x="-52" y="-17" width="104" height="26" rx="13" fill="#ffffff" stroke="#ff8fab" stroke-width="2.2"/>
+          <text x="0" y="1" text-anchor="middle" fill="#d6336c" class="name-badge">Geovanna</text>
+        </g>
+
+        <!-- Cute Shoes -->
+        <ellipse cx="256" cy="453" rx="14" ry="6.5" fill="#ff4d6d" stroke="#3d1e26" stroke-width="2"/>
+        <ellipse cx="294" cy="453" rx="14" ry="6.5" fill="#ff4d6d" stroke="#3d1e26" stroke-width="2"/>
+
+        <!-- Legs -->
+        <rect x="250" y="422" width="12" height="28" rx="5" fill="#f6cfb2" stroke="#3d2616" stroke-width="2"/>
+        <rect x="288" y="422" width="12" height="28" rx="5" fill="#f6cfb2" stroke="#3d2616" stroke-width="2"/>
+
+        <!-- Cute Dress -->
+        <path d="M242,356 Q275,350 308,356 L326,424 Q275,434 224,424 Z" fill="#ff758f" stroke="#3d1e26" stroke-width="2.4" stroke-linejoin="round"/>
+        <!-- White Lace Trim at Bottom of Dress -->
+        <path d="M225,421 Q238,429 250,422 Q262,430 275,423 Q288,430 300,422 Q312,429 325,421" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+        <!-- Cute Bow on Dress Collar -->
+        <path d="M254,355 Q275,370 296,355" fill="#ffffff" stroke="#3d1e26" stroke-width="1.8"/>
+        <circle cx="275" cy="364" r="4" fill="#ffccd5" stroke="#3d1e26" stroke-width="1.5"/>
+
+        <!-- Arms -->
+        <path d="M242,362 Q224,386 235,406" fill="none" stroke="#f6cfb2" stroke-width="11" stroke-linecap="round"/>
+        <path d="M242,362 Q224,386 235,406" fill="none" stroke="#3d2616" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M308,362 Q326,386 315,406" fill="none" stroke="#f6cfb2" stroke-width="11" stroke-linecap="round"/>
+        <path d="M308,362 Q326,386 315,406" fill="none" stroke="#3d2616" stroke-width="2.2" stroke-linecap="round"/>
+
+        <!-- Geovanna Head & Hair -->
+        <g id="geovanna-head">
+          <!-- Back Hair (Chanel Bob with Subtle Flipped-Out Tips at Bottom) -->
+          <path d="M220,295
+                   C216,245 245,232 275,232
+                   C305,232 334,245 330,295
+                   C331,322 336,336 343,341
+                   C336,345 329,343 324,339
+                   C320,344 313,345 307,340
+                   L243,340
+                   C237,345 230,344 226,339
+                   C221,343 214,345 207,341
+                   C214,336 219,322 220,295 Z"
+                fill="#18181b" stroke="#09090b" stroke-width="2.4" stroke-linejoin="round"/>
+
+          <!-- Face -->
+          <ellipse cx="275" cy="298" rx="51" ry="47" fill="#f6cfb2" stroke="#3d2616" stroke-width="2.4"/>
+
+          <!-- Front Hair: Rounded Dome with Side-Parted Soft Bangs & Delicate Flipped Tips -->
+          <path d="M222,296
+                   C220,252 246,233 275,233
+                   C304,233 330,252 328,296
+                   C329,318 333,332 340,338
+                   C334,341 328,339 324,334
+                   C321,316 319,296 313,280
+                   C302,276 289,270 282,262
+                   C273,273 254,280 237,282
+                   C231,298 229,316 226,334
+                   C222,339 216,341 210,338
+                   C217,332 221,318 222,296 Z"
+                fill="#18181b" stroke="#09090b" stroke-width="2.4" stroke-linejoin="round"/>
+
+          <!-- Subtle Hair Shine -->
+          <path d="M246,248 Q260,242 272,247" fill="none" stroke="#3f3f46" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M288,247 Q300,243 310,250" fill="none" stroke="#3f3f46" stroke-width="2.5" stroke-linecap="round"/>
+
+          <!-- Arched Eyebrows -->
+          <path d="M244,284 Q253,278 262,283" fill="none" stroke="#18181b" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M288,283 Q297,278 306,284" fill="none" stroke="#18181b" stroke-width="2.5" stroke-linecap="round"/>
+
+          <!-- Eyes with Winged Eyeliner -->
+          <g id="geovanna-eyes-normal">
+            <!-- Left Eye -->
+            <ellipse cx="253" cy="298" rx="5.5" ry="6.5" fill="#18181b"/>
+            <path d="M245,295 L241,292" stroke="#18181b" stroke-width="2.3" stroke-linecap="round"/>
+            <circle cx="251" cy="295.5" r="2" fill="#ffffff"/>
+            <!-- Right Eye -->
+            <ellipse cx="297" cy="298" rx="5.5" ry="6.5" fill="#18181b"/>
+            <path d="M305,295 L309,292" stroke="#18181b" stroke-width="2.3" stroke-linecap="round"/>
+            <circle cx="295" cy="295.5" r="2" fill="#ffffff"/>
+          </g>
+
+          <!-- Closed Happy Eyes (when kissing) -->
+          <g id="geovanna-eyes-kiss" style="display:none;">
+            <path d="M246,298 Q253,305 260,298" fill="none" stroke="#18181b" stroke-width="2.8" stroke-linecap="round"/>
+            <path d="M290,298 Q297,305 304,298" fill="none" stroke="#18181b" stroke-width="2.8" stroke-linecap="round"/>
+          </g>
+
+          <!-- Rosy Cheeks -->
+          <circle cx="240" cy="311" r="11" fill="url(#blushGrad)"/>
+          <circle cx="310" cy="311" r="11" fill="url(#blushGrad)"/>
+
+          <!-- Subtle Nose & Cute Nose Stud -->
+          <circle cx="272" cy="308" r="1.3" fill="#c99678"/>
+          <circle cx="278" cy="308" r="1.4" fill="#ffffff" stroke="#a1a1aa" stroke-width="0.6"/>
+
+          <!-- Normal Cute Smile -->
+          <path id="geovanna-mouth-normal" d="M267,321 Q275,328 283,321" fill="none" stroke="#b5485d" stroke-width="2.4" stroke-linecap="round"/>
+
+          <!-- Kissing Pout Mouth -->
+          <path id="geovanna-mouth-kiss" style="display:none;" d="M273,318 Q279,320 274,322 Q279,324 273,326" fill="none" stroke="#d6336c" stroke-width="2.6" stroke-linecap="round"/>
+        </g>
+      </g>
+
+      <!-- FALLING SNOWFLAKES LAYER -->
+      <g id="snow-layer"></g>
+    </svg>
+
+    <div class="hint">Clique na Geovanna ou no botão para dar um beijinho! ✨</div>
+  </div>
+</div>
+
+<script>
+  (function() {
+    let kissCount = 0;
+    let isKissing = false;
+
+    const sceneWrap = document.getElementById('scene-wrap');
+    const kissBtn = document.getElementById('kiss-btn');
+    const kissCountEl = document.getElementById('kiss-count');
+    const counterPill = document.getElementById('counter-pill');
+
+    const geovannaGroup = document.getElementById('geovanna-group');
+    const gabrielGroup = document.getElementById('gabriel-group');
+
+    const geoEyesNormal = document.getElementById('geovanna-eyes-normal');
+    const geoEyesKiss = document.getElementById('geovanna-eyes-kiss');
+    const geoMouthNormal = document.getElementById('geovanna-mouth-normal');
+    const geoMouthKiss = document.getElementById('geovanna-mouth-kiss');
+
+    const gabEyesNormal = document.getElementById('gabriel-eyes-normal');
+    const gabEyesHappy = document.getElementById('gabriel-eyes-happy');
+    const gabCheekL = document.getElementById('gabriel-cheek-left');
+    const gabCheekR = document.getElementById('gabriel-cheek-right');
+    const cheekKissMark = document.getElementById('cheek-kiss-mark');
+
+    // Generate soft falling snow
+    const snowLayer = document.getElementById('snow-layer');
+    const flakes = [];
+    for (let i = 0; i < 55; i++) {
+      const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      const r = 1.8 + Math.random() * 3.2;
+      const x = Math.random() * 800;
+      const y = Math.random() * 500;
+      circle.setAttribute('r', r.toFixed(1));
+      circle.setAttribute('cx', x.toFixed(1));
+      circle.setAttribute('cy', y.toFixed(1));
+      circle.setAttribute('fill', '#ffffff');
+      circle.setAttribute('opacity', (0.55 + Math.random() * 0.45).toFixed(2));
+      snowLayer.appendChild(circle);
+      flakes.push({
+        el: circle,
+        x: x,
+        y: y,
+        speedY: 0.45 + Math.random() * 0.9,
+        drift: (Math.random() - 0.5) * 0.4,
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+
+    function animateSnow() {
+      for (let i = 0; i < flakes.length; i++) {
+        const f = flakes[i];
+        f.y += f.speedY;
+        f.phase += 0.02;
+        f.x += Math.sin(f.phase) * 0.35 + f.drift;
+        if (f.y > 505) {
+          f.y = -5;
+          f.x = Math.random() * 800;
+        }
+        if (f.x > 805) f.x = -5;
+        if (f.x < -5) f.x = 805;
+        f.el.setAttribute('cx', f.x.toFixed(1));
+        f.el.setAttribute('cy', f.y.toFixed(1));
+      }
+      requestAnimationFrame(animateSnow);
+    }
+    requestAnimationFrame(animateSnow);
+
+    // Spawn floating hearts
+    function spawnHearts() {
+      const hearts = ['❤️', '💖', '💕', '💋', '💗'];
+      const rect = sceneWrap.getBoundingClientRect();
+      const originX = rect.width * 0.51;
+      const originY = rect.height * 0.52;
+
+      for (let i = 0; i < 6; i++) {
+        const span = document.createElement('span');
+        span.className = 'floating-heart';
+        span.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+        const dx1 = (Math.random() - 0.5) * 50;
+        const dx2 = dx1 + (Math.random() - 0.5) * 70;
+        span.style.left = (originX + (Math.random() - 0.5) * 30) + 'px';
+        span.style.top = (originY + (Math.random() - 0.5) * 20) + 'px';
+        span.style.setProperty('--dx1', dx1 + 'px');
+        span.style.setProperty('--dx2', dx2 + 'px');
+        span.style.animationDelay = (i * 0.06) + 's';
+        sceneWrap.appendChild(span);
+        setTimeout(() => span.remove(), 1450);
+      }
+    }
+
+    // Soft cute pop sound via Web Audio API (no external files)
+    function playKissChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(520, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.14);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.18);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.19);
+      } catch (e) {}
+    }
+
+    function triggerKiss(e) {
+      if (e) e.stopPropagation();
+      kissCount++;
+      kissCountEl.textContent = kissCount;
+
+      counterPill.classList.remove('pop');
+      void counterPill.offsetWidth;
+      counterPill.classList.add('pop');
+
+      spawnHearts();
+      playKissChime();
+
+      if (isKissing) return;
+      isKissing = true;
+
+      // Start kiss pose
+      geovannaGroup.classList.add('kissing');
+      geoEyesNormal.style.display = 'none';
+      geoEyesKiss.style.display = 'block';
+      geoMouthNormal.style.display = 'none';
+      geoMouthKiss.style.display = 'block';
+
+      // Gabriel reacts right as she reaches his cheek
+      setTimeout(() => {
+        gabrielGroup.classList.add('blushing');
+        gabEyesNormal.style.display = 'none';
+        gabEyesHappy.style.display = 'block';
+        gabCheekL.setAttribute('fill', 'url(#strongBlush)');
+        gabCheekR.setAttribute('fill', 'url(#strongBlush)');
+        cheekKissMark.style.opacity = '1';
+      }, 220);
+
+      // Return to idle pose
+      setTimeout(() => {
+        geovannaGroup.classList.remove('kissing');
+        geoEyesNormal.style.display = 'block';
+        geoEyesKiss.style.display = 'none';
+        geoMouthNormal.style.display = 'block';
+        geoMouthKiss.style.display = 'none';
+      }, 680);
+
+      setTimeout(() => {
+        gabrielGroup.classList.remove('blushing');
+        gabEyesNormal.style.display = 'block';
+        gabEyesHappy.style.display = 'none';
+        gabCheekL.setAttribute('fill', 'url(#blushGrad)');
+        gabCheekR.setAttribute('fill', 'url(#blushGrad)');
+        cheekKissMark.style.opacity = '0';
+        isKissing = false;
+      }, 1050);
+    }
+
+    sceneWrap.addEventListener('click', triggerKiss);
+    kissBtn.addEventListener('click', triggerKiss);
+  })();
+</script>
+</body>
+</html>
